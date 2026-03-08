@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LexiTest – Smart Vocabulary Trainer</title>
+
+<!-- PWA: Web App Manifest (inline as data URI so no external file needed) -->
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22LexiTest%22%2C%22short_name%22%3A%22LexiTest%22%2C%22description%22%3A%22Smart%20Vocabulary%20Trainer%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230d0d1a%22%2C%22theme_color%22%3A%22%236c63ff%22%2C%22orientation%22%3A%22portrait%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAIAAAACACAMAAAD04JH5AAAABGdBTUEAALGPC%2FxhBQAAAAFzUkdCAK7OHOkAAABgUExURUdwTP%2F%2F%2F6xmpv%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F6c63ffbpWpAAAAIHRSTlMAEB8vP09fb3%2B%2Fz9%2Fv4M%2Bvr6%2Bvr5%2BgYGCgoSEhISEhISEjIyMjIAAAAASUVORK5CYII%3D%22%2C%22sizes%22%3A%22128x128%22%2C%22type%22%3A%22image%2Fpng%22%7D%5D%7D">
+
+<!-- PWA: Theme & status bar -->
+<meta name="theme-color" content="#6c63ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LexiTest">
+
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ────────────────────────────────────────────────────────────
+     DESIGN UNCHANGED — all original variables, spacing, colours
+     and animations are kept exactly as they were.
+  ──────────────────────────────────────────────────────────── */
+  :root {
+    --bg:#0d0f1a; --surface:#161827; --surface2:#1e2135; --surface3:#252840;
+    --border:rgba(255,255,255,0.07);
+    --accent:#6c63ff; --accent2:#ff6584; --accent3:#43e97b; --accent4:#f7971e;
+    --text:#eef0ff; --text2:#9399b8; --text3:#5d6285;
+    --green:#43e97b; --red:#ff6584; --yellow:#f7971e;
+    --card-radius:18px; --nav-h:72px; --safe:env(safe-area-inset-bottom,0px);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Sora',sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+  #app{width:100%;max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;background:var(--bg)}
+  .screen{display:none;flex-direction:column;flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(--nav-h) + 16px + var(--safe));scroll-behavior:smooth;align-items:stretch}
+  .screen.active{display:flex}
+  .screen::-webkit-scrollbar{width:3px}.screen::-webkit-scrollbar-track{background:transparent}.screen::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:99px}
+  .mesh{position:fixed;top:0;left:0;right:0;height:340px;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 50% at 20% -10%,rgba(108,99,255,.28) 0%,transparent 70%),radial-gradient(ellipse 50% 40% at 85% 20%,rgba(255,101,132,.18) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 50% 50%,rgba(67,233,123,.08) 0%,transparent 70%)}
+  .header{position:relative;z-index:1;padding:52px 20px 16px;display:flex;align-items:center;gap:12px}
+  .header-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:20px;flex-shrink:0;box-shadow:0 4px 20px rgba(108,99,255,.4)}
+  .header-title{font-size:22px;font-weight:700;letter-spacing:-.5px}
+  .header-sub{font-size:12px;color:var(--text2);margin-top:1px;font-weight:400}
+  .header-badge{margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--accent)}
+  .section-label{font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:0 20px;margin:20px 0 10px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);margin:0 16px 10px;padding:16px;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .card:active{transform:scale(.985)}
+  .input-group{margin:0 16px 12px}
+  .input-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;letter-spacing:.3px}
+  .input-field{width:100%;background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:'Sora',sans-serif;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none}
+  .input-field::placeholder{color:var(--text3)}
+  .input-field:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+  select.input-field{cursor:pointer}
+  select.input-field option{background:var(--surface2)}
+  .diff-row{display:flex;gap:8px}
+  .diff-pill{flex:1;padding:10px 0;border-radius:10px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);transition:all .2s;-webkit-appearance:none}
+  .diff-pill.easy.sel{background:rgba(67,233,123,.15);border-color:var(--green);color:var(--green)}
+  .diff-pill.med.sel{background:rgba(247,151,30,.15);border-color:var(--yellow);color:var(--yellow)}
+  .diff-pill.hard.sel{background:rgba(255,101,132,.15);border-color:var(--red);color:var(--red)}
+  .btn{display:block;width:calc(100% - 32px);margin:8px 16px;padding:15px;border-radius:14px;border:none;cursor:pointer;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;transition:opacity .15s,transform .15s;-webkit-appearance:none}
+  .btn:active{opacity:.85;transform:scale(.98)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#9f8aff);color:#fff;box-shadow:0 6px 24px rgba(108,99,255,.35)}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .btn-danger{background:rgba(255,101,132,.12);color:var(--red);border:1px solid rgba(255,101,132,.2)}
+  #nav{height:calc(var(--nav-h) + var(--safe));background:rgba(22,24,39,.92);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:8px;position:relative;z-index:100;flex-shrink:0}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 0;transition:all .2s;-webkit-tap-highlight-color:transparent}
+  .nav-icon{font-size:20px;transition:transform .2s;line-height:1}
+  .nav-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.3px}
+  .nav-item.active .nav-icon{transform:scale(1.15)}
+  .nav-item.active .nav-label{color:var(--accent)}
+  .nav-dot{width:4px;height:4px;border-radius:99px;background:var(--accent);opacity:0;transition:opacity .2s;margin-top:-2px}
+  .nav-item.active .nav-dot{opacity:1}
+  .stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 4px}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+  .stat-card.s1::before{background:linear-gradient(90deg,var(--accent),#9f8aff)}
+  .stat-card.s2::before{background:linear-gradient(90deg,var(--accent3),#38f9d7)}
+  .stat-card.s3::before{background:linear-gradient(90deg,var(--accent4),#ffb347)}
+  .stat-card.s4::before{background:linear-gradient(90deg,var(--accent2),#ff9a9e)}
+  .stat-num{font-size:28px;font-weight:800;letter-spacing:-1px}
+  .stat-lbl{font-size:11px;color:var(--text2);margin-top:2px;font-weight:500}
+  .quick-card{margin:0 16px 10px;background:linear-gradient(135deg,rgba(108,99,255,.2),rgba(159,138,255,.1));border:1px solid rgba(108,99,255,.3);border-radius:var(--card-radius);padding:18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .quick-card:active{transform:scale(.98)}
+  .quick-icon{font-size:36px}.quick-title{font-size:16px;font-weight:700}.quick-sub{font-size:12px;color:var(--text2);margin-top:2px}.quick-arrow{margin-left:auto;font-size:20px;color:var(--accent)}
+  .word-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--card-radius);margin:0 16px 10px;padding:14px 16px;display:flex;align-items:center;gap:12px;transition:transform .15s}
+  .word-card:active{transform:scale(.99)}
+  .word-badge{width:42px;height:42px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;font-size:18px;background:var(--surface2)}
+  .word-main{flex:1;min-width:0}
+  .word-foreign{font-size:16px;font-weight:700;letter-spacing:-.2px}
+  .word-english{font-size:13px;color:var(--text2);margin-top:2px}
+  .word-meta{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .word-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;letter-spacing:.3px}
+  .tag-easy{background:rgba(67,233,123,.15);color:var(--green)}
+  .tag-medium{background:rgba(247,151,30,.15);color:var(--yellow)}
+  .tag-hard{background:rgba(255,101,132,.15);color:var(--red)}
+  .tag-cat{background:var(--surface3);color:var(--text2)}
+  .tag-weak{background:rgba(255,101,132,.2);color:var(--red)}
+  .tag-trap{background:rgba(108,99,255,.15);color:var(--accent)}
+  .word-actions{display:flex;gap:6px}
+  .icon-btn{width:32px;height:32px;border-radius:9px;border:none;cursor:pointer;display:grid;place-items:center;font-size:15px;background:var(--surface2);transition:background .15s;-webkit-appearance:none}
+  .icon-btn:active{background:var(--surface3)}
+  .icon-btn.del:hover{background:rgba(255,101,132,.18)}
+  /* gear button on word cards */
+  .icon-btn.gear:hover{background:rgba(108,99,255,.18);color:var(--accent)}
+  /* word action sheet bottom drawer */
+  #word-actions-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:250;display:none;align-items:flex-end}
+  #word-actions-overlay.open{display:flex;animation:fadeIn .2s}
+  #word-actions-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 0 36px;animation:slideUp .25s cubic-bezier(.4,0,.2,1)}
+  .wa-row{display:flex;align-items:center;gap:14px;padding:14px 20px;cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent}
+  .wa-row:active{background:var(--surface2)}
+  .wa-icon{width:42px;height:42px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;font-size:20px}
+  .wa-label{font-size:15px;font-weight:700}
+  .wa-desc{font-size:12px;color:var(--text2);margin-top:2px}
+  .wa-arrow{margin-left:auto;font-size:20px;color:var(--text3)}
+  .wa-row-danger:active{background:rgba(255,101,132,.06)}
+  /* gear button next to each topic card */
+  .topic-gear{width:30px;height:30px;border-radius:8px;border:none;cursor:pointer;display:grid;place-items:center;font-size:14px;background:var(--surface3);color:var(--text2);flex-shrink:0;transition:background .15s,color .15s;-webkit-appearance:none;margin-left:4px}
+  .topic-gear:active{background:rgba(108,99,255,.2);color:var(--accent)}
+  /* topic settings bottom sheet */
+  #topic-settings-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);z-index:400;display:none;align-items:flex-end}
+  #topic-settings-overlay.open{display:flex;animation:fadeIn .2s}
+  #topic-settings-modal{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 0 40px;animation:slideUp .25s cubic-bezier(.4,0,.2,1)}
+  .ts-topic-label{font-size:12px;color:var(--text2);padding:0 20px 14px;font-weight:500;display:flex;align-items:center;gap:6px}
+  .ts-topic-label span{color:var(--accent);font-weight:700;font-size:14px}
+  .search-wrap{margin:0 16px 10px;position:relative}
+  .search-wrap .input-field{padding-left:40px}
+  .search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px}
+  .filter-row{display:flex;gap:8px;margin:0 16px 12px;overflow-x:auto;overflow-y:visible;padding-bottom:4px;padding-top:2px;flex-wrap:nowrap;min-height:36px;-webkit-overflow-scrolling:touch}
+  .filter-row::-webkit-scrollbar{display:none}
+  .filter-chip{flex-shrink:0;display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;background:var(--surface);border:1.5px solid var(--border);color:var(--text2);transition:all .2s;white-space:nowrap;-webkit-appearance:none;box-sizing:border-box}
+  .filter-chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .word-counter{font-size:12px;color:var(--text2);padding:0 16px 8px;font-weight:500}
+  .test-header{padding:52px 20px 16px;position:relative;z-index:1}
+  .progress-bar-wrap{background:var(--surface2);border-radius:99px;height:6px;margin:0 16px 4px;overflow:hidden}
+  .progress-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),#9f8aff);transition:width .4s cubic-bezier(.4,0,.2,1)}
+  .progress-meta{display:flex;justify-content:space-between;padding:0 16px;font-size:12px;color:var(--text2);font-weight:500}
+  .score-chip{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--accent)}
+  .question-card{background:var(--surface2);border:1px solid var(--border);border-radius:20px;margin:12px 16px;padding:28px 20px 24px;text-align:center;position:relative;overflow:hidden}
+  .question-card::after{content:'?';position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:80px;font-weight:800;color:rgba(108,99,255,.07);pointer-events:none}
+  .q-prompt{font-size:12px;color:var(--text2);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+  .q-word{font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--text)}
+  .q-pron{font-size:13px;color:var(--accent);margin-top:6px;font-family:'DM Mono',monospace}
+  .q-sentence{font-size:13px;color:var(--text2);margin-top:10px;font-style:italic;line-height:1.5}
+  .options-grid{display:flex;flex-direction:column;gap:10px;margin:0 16px}
+  .option-btn{width:100%;padding:15px 18px;border-radius:14px;background:var(--surface);border:1.5px solid var(--border);color:var(--text);font-family:'Sora',sans-serif;font-size:15px;font-weight:600;text-align:left;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .2s;position:relative;overflow:hidden;-webkit-appearance:none}
+  .option-btn:active:not(:disabled){transform:scale(.98)}
+  .option-btn:disabled{cursor:default}
+  .option-letter{width:28px;height:28px;border-radius:8px;flex-shrink:0;background:var(--surface2);display:grid;place-items:center;font-size:12px;font-weight:700;transition:all .2s}
+  .option-btn.correct{background:rgba(67,233,123,.15);border-color:var(--green);color:var(--green)}
+  .option-btn.correct .option-letter{background:var(--green);color:#0a2015}
+  .option-btn.wrong{background:rgba(255,101,132,.15);border-color:var(--red);color:var(--red)}
+  .option-btn.wrong .option-letter{background:var(--red);color:#fff}
+  .timer-wrap{display:flex;align-items:center;gap:8px;padding:0 16px;margin-top:8px}
+  .timer-bar{flex:1;height:4px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .timer-fill{height:100%;border-radius:99px;background:var(--accent4);transition:width .1s linear,background .5s}
+  .timer-num{font-size:12px;font-weight:700;color:var(--text2);font-family:'DM Mono',monospace;min-width:28px}
+  .summary-hero{text-align:center;padding:40px 20px 24px;position:relative;z-index:1}
+  .summary-score-ring{width:130px;height:130px;border-radius:50%;margin:0 auto 16px;background:conic-gradient(var(--accent) 0%,var(--accent) var(--pct,0%),var(--surface2) var(--pct,0%));display:grid;place-items:center;box-shadow:0 0 0 6px var(--bg),0 0 0 8px var(--surface)}
+  .summary-score-inner{width:104px;height:104px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .summary-pct{font-size:28px;font-weight:800}
+  .summary-pct-lbl{font-size:11px;color:var(--text2)}
+  .summary-title{font-size:22px;font-weight:800;margin-bottom:6px}
+  .summary-sub{font-size:14px;color:var(--text2)}
+  .summary-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:0 16px 16px}
+  .sum-stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 10px;text-align:center}
+  .sum-stat-num{font-size:22px;font-weight:800}
+  .sum-stat-lbl{font-size:10px;color:var(--text2);margin-top:2px;font-weight:500}
+  .acc-ring{width:120px;height:120px;border-radius:50%;background:conic-gradient(var(--green) 0%,var(--green) var(--pct,0%),var(--surface2) var(--pct,0%));display:grid;place-items:center;margin:0 auto;box-shadow:0 0 0 5px var(--bg),0 0 0 7px var(--surface)}
+  .acc-inner{width:96px;height:96px;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .missed-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+  .missed-row:last-child{border-bottom:none}
+  .missed-bar-wrap{flex:1;height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}
+  .missed-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),#ff9a9e)}
+  .missed-count{font-size:12px;font-weight:700;color:var(--red);min-width:30px;text-align:right}
+  .empty{text-align:center;padding:60px 30px}
+  .empty-icon{font-size:52px;margin-bottom:12px}
+  .empty-title{font-size:18px;font-weight:700;margin-bottom:6px}
+  .empty-sub{font-size:13px;color:var(--text2);line-height:1.6}
+  /* existing mode cards */
+  .mode-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin:0 16px 10px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s,border-color .2s}
+  .mode-card:active{transform:scale(.98)}
+  .mode-card.selected{border-color:var(--accent);background:rgba(108,99,255,.08)}
+  .mode-icon-wrap{width:46px;height:46px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;font-size:22px}
+  .mode-title{font-size:15px;font-weight:700}
+  .mode-sub{font-size:12px;color:var(--text2);margin-top:2px}
+  .mode-check{margin-left:auto;font-size:20px;opacity:0;transition:opacity .2s}
+  .mode-card.selected .mode-check{opacity:1}
+
+  /* ── [CHANGE 5] topic-based test row cards — same visual language ── */
+  .topic-mode-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:0 16px 8px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}
+  .topic-mode-card:active{transform:scale(.98)}
+  .topic-mode-card.selected{border-color:var(--accent);background:rgba(108,99,255,.08)}
+  .topic-mode-icon{width:38px;height:38px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;font-size:18px;background:var(--surface2)}
+  .topic-mode-name{font-size:14px;font-weight:700;flex:1}
+  .topic-mode-count{font-size:11px;color:var(--text2)}
+  .topic-mode-check{font-size:18px;opacity:0;transition:opacity .2s;color:var(--accent)}
+  .topic-mode-card.selected .topic-mode-check{opacity:1}
+
+  /* modals */
+  #modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:200;display:none;align-items:flex-end;animation:fadeIn .2s}
+  #modal-overlay.open{display:flex}
+  #modal{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 0 32px;max-height:85vh;overflow-y:auto;animation:slideUp .25s cubic-bezier(.4,0,.2,1)}
+  .modal-handle{width:36px;height:4px;border-radius:99px;background:var(--surface3);margin:0 auto 16px}
+  .modal-title{font-size:18px;font-weight:700;padding:0 20px 12px}
+
+  /* [CHANGE 4] new-topic modal */
+  #topic-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:300;display:none;align-items:flex-end}
+  #topic-modal-overlay.open{display:flex;animation:fadeIn .2s}
+  #topic-modal{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:430px;margin:0 auto;padding:20px 0 40px;animation:slideUp .25s cubic-bezier(.4,0,.2,1)}
+
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+  #toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 18px;font-size:13px;font-weight:600;z-index:999;transition:transform .3s cubic-bezier(.4,0,.2,1);white-space:nowrap;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,.4);max-width:calc(100vw - 40px)}
+  #toast.show{transform:translateX(-50%) translateY(0)}
+
+  .toggle-row{display:flex;align-items:center;margin:0 16px 12px}
+  .toggle-label{flex:1;font-size:14px;font-weight:600}
+  .toggle{width:46px;height:26px;border-radius:99px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+  .toggle.on{background:var(--accent);border-color:var(--accent)}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.4,0,.2,1);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .toggle.on::after{transform:translateX(20px)}
+
+  /* distractor tag input */
+  .distractor-wrap{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;transition:border-color .2s,box-shadow .2s;cursor:text}
+  .distractor-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,99,255,.15)}
+  .distractor-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;min-height:0}
+  .distractor-tags:empty{margin-bottom:0}
+  .dtag{display:flex;align-items:center;gap:5px;background:rgba(108,99,255,.18);border:1px solid rgba(108,99,255,.3);color:var(--accent);border-radius:8px;padding:4px 8px 4px 10px;font-size:12px;font-weight:600;animation:tagPop .18s ease}
+  .dtag-x{width:16px;height:16px;border-radius:50%;background:rgba(108,99,255,.25);display:grid;place-items:center;cursor:pointer;font-size:10px;border:none;color:var(--accent);flex-shrink:0;transition:background .15s;-webkit-appearance:none}
+  .dtag-x:hover{background:rgba(108,99,255,.45)}
+  .distractor-input{background:none;border:none;outline:none;color:var(--text);font-family:'Sora',sans-serif;font-size:14px;width:100%;min-width:120px;padding:2px 0}
+  .distractor-input::placeholder{color:var(--text3)}
+  .distractor-hint{font-size:11px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:4px}
+  .distractor-hint kbd{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:10px;font-family:'DM Mono',monospace}
+  @keyframes tagPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+  .pop{animation:pop .25s}.shake{animation:shake .35s}
+  .scope-pill{flex:1;padding:10px 4px;border-radius:10px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface2);color:var(--text2);transition:all .2s;font-family:'Sora',sans-serif;-webkit-appearance:none}
+  .scope-pill.active{background:rgba(108,99,255,.18);border-color:var(--accent);color:var(--accent)}
+  /* ── Home recently-added controls ── */
+  .recent-header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin:20px 0 10px}
+  .sort-select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text2);font-family:'Sora',sans-serif;font-size:11px;font-weight:600;padding:5px 8px;outline:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .sort-select option{background:var(--surface2)}
+  .show-all-btn{background:transparent;border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-family:'Sora',sans-serif;font-size:11px;font-weight:700;padding:5px 10px;cursor:pointer;transition:background .15s;-webkit-appearance:none;white-space:nowrap}
+  .show-all-btn:active{background:rgba(108,99,255,.15)}
+  .show-all-btn.showing{background:rgba(108,99,255,.15)}
+</style>
+</head>
+<body>
+<!-- Loading overlay — covers app while data loads, removed by initApp() -->
+<div id="_loading" style="position:fixed;inset:0;background:#0d0d1a;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;font-family:'Sora',sans-serif">
+  <div style="font-size:52px;margin-bottom:14px">📚</div>
+  <div style="font-size:22px;font-weight:700;color:#fff;margin-bottom:6px">LexiTest</div>
+  <div style="font-size:13px;color:#666;margin-bottom:30px">Loading your vocabulary…</div>
+  <div style="width:44px;height:44px;border:3px solid #2a2a3a;border-top-color:#6c63ff;border-radius:50%;animation:_spin .7s linear infinite"></div>
+  <style>@keyframes _spin{to{transform:rotate(360deg)}}</style>
+</div>
+<div id="app">
+  <div class="mesh"></div>
+
+  <!-- ══════════════ HOME ══════════════ -->
+  <div id="screen-home" class="screen active">
+    <div class="header">
+      <div class="header-logo">📖</div>
+      <div><div class="header-title">LexiTest</div><div class="header-sub">Smart Vocabulary Trainer</div></div>
+      <div class="header-badge" id="home-word-count">0 words</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card s1"><div class="stat-num" id="home-total">0</div><div class="stat-lbl">Total Words</div></div>
+      <div class="stat-card s2"><div class="stat-num" id="home-avg">—</div><div class="stat-lbl">Avg Score</div></div>
+      <div class="stat-card s3"><div class="stat-num" id="home-sessions">0</div><div class="stat-lbl">Tests Taken</div></div>
+      <div class="stat-card s4"><div class="stat-num" id="home-weak">0</div><div class="stat-lbl">Weak Words</div></div>
+    </div>
+    <div class="quick-card" onclick="goScreen('test')">
+      <div class="quick-icon">⚡</div>
+      <div><div class="quick-title">Quick Test</div><div class="quick-sub">Test all your saved words</div></div>
+      <div class="quick-arrow">›</div>
+    </div>
+    <div class="quick-card" onclick="startWeakTest()" style="background:linear-gradient(135deg,rgba(255,101,132,.15),rgba(255,101,132,.05));border-color:rgba(255,101,132,.25)">
+      <div class="quick-icon">🎯</div>
+      <div><div class="quick-title">Weak Words</div><div class="quick-sub">Focus on your trouble spots</div></div>
+      <div class="quick-arrow" style="color:var(--red)">›</div>
+    </div>
+    <!-- Recently Added header with sort + show all controls -->
+    <div class="recent-header">
+      <div class="section-label" style="margin:0;padding:0">Recently Added</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <select id="home-sort" class="sort-select" onchange="refreshHome()">
+          <option value="newest">New → Old</option>
+          <option value="oldest">Old → New</option>
+          <option value="topic">By Topic</option>
+        </select>
+        <button id="home-show-all-btn" class="show-all-btn" onclick="toggleHomeShowAll()">Show All</button>
+      </div>
+    </div>
+    <div id="home-recent"></div>
+  </div>
+
+  <!-- ══════════════ ADD WORD ══════════════ -->
+  <div id="screen-add" class="screen">
+    <div class="header">
+      <div class="header-logo">✚</div>
+      <div><div class="header-title">Add Word</div><div class="header-sub">Build your vocabulary</div></div>
+    </div>
+    <div class="section-label">Required</div>
+    <div class="input-group">
+      <div class="input-label">New Kanji *</div>
+      <input id="in-word" class="input-field" placeholder="e.g. 食べる" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Hiragana *</div>
+      <input id="in-meaning" class="input-field" placeholder="e.g. こんにちは">
+    </div>
+    <div class="section-label">Optional Details</div>
+    <div class="input-group">
+      <div class="input-label">Pronunciation</div>
+      <input id="in-pron" class="input-field" placeholder="e.g. oh-la" autocomplete="off">
+    </div>
+    <div class="input-group">
+      <div class="input-label">Example Sentence</div>
+      <textarea id="in-sentence" class="input-field" placeholder="e.g. ¡Hola! ¿Cómo estás?" rows="2" style="resize:none;line-height:1.5"></textarea>
+    </div>
+
+    <!-- ═ [CHANGE 3 & 4] Topic selector with "Create New Topic" sentinel option ═ -->
+    <div class="input-group">
+      <div class="input-label">📂 Topic / Category</div>
+      <select id="in-topic" class="input-field" onchange="handleTopicSelect('in-topic')">
+        <!-- options filled dynamically by renderTopicOptions() -->
+      </select>
+    </div>
+
+    <div class="input-group">
+      <div class="input-label">Difficulty</div>
+      <div class="diff-row">
+        <button class="diff-pill easy" data-diff="easy" onclick="selectDiff(this)">😊 Easy</button>
+        <button class="diff-pill med"  data-diff="medium" onclick="selectDiff(this)">🤔 Medium</button>
+        <button class="diff-pill hard" data-diff="hard" onclick="selectDiff(this)">🔥 Hard</button>
+      </div>
+    </div>
+
+    <!-- ═ [CHANGE 1] Custom distractors — stored on THIS word only ═ -->
+    <div class="input-group">
+      <div class="input-label">🎭 Custom Distractors <span style="color:var(--text3);font-weight:400">(optional)</span></div>
+      <div class="distractor-wrap" onclick="document.getElementById('in-dtag-input').focus()">
+        <div class="distractor-tags" id="in-dtag-list"></div>
+        <input id="in-dtag-input" class="distractor-input" placeholder="e.g. Goodbye, Thanks, Sorry…"
+          onkeydown="handleDtagKey(event,'in')" oninput="handleDtagInput(event,'in')">
+      </div>
+      <div class="distractor-hint">💡 Only shown as wrong choices when <em>this word</em> is asked — <kbd>Enter</kbd> or <kbd>,</kbd> to add</div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveWord()" style="margin-top:8px">Save Word</button>
+    <button class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- ══════════════ WORD LIST ══════════════ -->
+  <!-- [CHANGE 2] Delete (🗑️) button always visible on each card -->
+  <div id="screen-words" class="screen">
+    <div class="header">
+      <div class="header-logo">📚</div>
+      <div><div class="header-title">Word List</div><div class="header-sub">All saved vocabulary</div></div>
+    </div>
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input id="search-input" class="input-field" placeholder="Search words…" oninput="renderWords()">
+    </div>
+    <!-- Filter chips in a flex-shrink:0 wrapper so they never collapse on scroll -->
+    <div style="flex-shrink:0;width:100%">
+      <div class="filter-row" id="filter-row"></div>
+    </div>
+    <div class="word-counter" id="word-counter">0 words</div>
+    <div id="word-list"></div>
+  </div>
+
+  <!-- ══════════════ TEST ══════════════ -->
+  <div id="screen-test" class="screen">
+    <div id="test-setup">
+      <div class="header">
+        <div class="header-logo">🧠</div>
+        <div><div class="header-title">Test Mode</div><div class="header-sub">Choose your challenge</div></div>
+      </div>
+      <div class="section-label">Test Type</div>
+      <div class="mode-card selected" id="mode-all" onclick="selectMode('all')">
+        <div class="mode-icon-wrap" style="background:rgba(108,99,255,.15)">🌐</div>
+        <div><div class="mode-title">All Words</div><div class="mode-sub">Test your entire vocabulary</div></div>
+        <div class="mode-check">✓</div>
+      </div>
+      <div class="mode-card" id="mode-weak" onclick="selectMode('weak')">
+        <div class="mode-icon-wrap" style="background:rgba(255,101,132,.15)">🎯</div>
+        <div><div class="mode-title">Weak Words Only</div><div class="mode-sub" id="weak-sub">Focus on missed answers</div></div>
+        <div class="mode-check">✓</div>
+      </div>
+      <div class="mode-card" id="mode-shuffle" onclick="selectMode('shuffle')">
+        <div class="mode-icon-wrap" style="background:rgba(67,233,123,.15)">🔀</div>
+        <div><div class="mode-title">Shuffle Mode</div><div class="mode-sub">Random selection each time</div></div>
+        <div class="mode-check">✓</div>
+      </div>
+
+      <!-- ═ [CHANGE 5] Topic-based test rows — rendered dynamically ═ -->
+      <div class="section-label" id="topic-test-label" style="display:none">Test by Topic</div>
+      <div id="topic-test-list"></div>
+
+      <div class="section-label">Options</div>
+      <div class="card" style="margin-top:0">
+        <!-- Wrong-options scope selector -->
+        <div style="margin-bottom:14px">
+          <div style="font-size:12px;font-weight:600;color:var(--text2);margin-bottom:8px;letter-spacing:.3px">📚 Wrong Options Pool</div>
+          <div style="display:flex;gap:8px">
+            <button class="scope-pill active" id="scope-all"     onclick="selectScope('all')">🌐 All Chapters</button>
+            <button class="scope-pill"        id="scope-chapter" onclick="selectScope('chapter')">📖 This Chapter Only</button>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-top:6px" id="scope-desc">Wrong choices drawn from all your words</div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px">
+          <div class="toggle-row" style="margin:0">
+            <div>
+              <div class="toggle-label">⏱ Timer Mode</div>
+              <div style="font-size:11px;color:var(--text3)">15 seconds per question</div>
+            </div>
+            <div class="toggle" id="timer-toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startTest()" style="margin-top:12px">🚀 Start Test</button>
+    </div>
+
+    <!-- Quiz -->
+    <div id="test-quiz" style="display:none">
+      <div class="test-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <button class="icon-btn" onclick="endTest()" style="background:var(--surface2)">✕</button>
+          <div class="score-chip" id="score-display">Score: 0</div>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="progress-meta"><span id="q-counter">Question 1</span><span id="q-total">of 0</span></div>
+      </div>
+      <div id="timer-wrap-el" class="timer-wrap" style="display:none">
+        <span class="timer-num" id="timer-num">15</span>
+        <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+      </div>
+      <div class="question-card">
+        <div class="q-prompt">What does this mean?</div>
+        <div class="q-word" id="q-word">—</div>
+        <!-- pronunciation hidden until answer is selected — revealed in selectAnswer() -->
+        <div class="q-pron" id="q-pron" style="display:none"></div>
+        <div class="q-pron-label" id="q-pron-label" style="display:none;font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:10px;font-weight:600">English Word</div>
+        <div class="q-sentence" id="q-sentence"></div>
+      </div>
+      <div class="options-grid" id="options-grid"></div>
+      <button class="btn btn-secondary" id="next-btn" onclick="nextQuestion()" style="margin-top:14px;display:none">Next Question →</button>
+    </div>
+
+    <!-- Summary -->
+    <div id="test-summary" style="display:none">
+      <div class="summary-hero">
+        <div class="summary-score-ring" id="sum-ring">
+          <div class="summary-score-inner">
+            <div class="summary-pct" id="sum-pct">0%</div>
+            <div class="summary-pct-lbl">Score</div>
+          </div>
+        </div>
+        <div class="summary-title" id="sum-title">Great job!</div>
+        <div class="summary-sub" id="sum-sub">Keep practicing!</div>
+      </div>
+      <div class="summary-stats">
+        <div class="sum-stat"><div class="sum-stat-num" id="sum-correct" style="color:var(--green)">0</div><div class="sum-stat-lbl">Correct</div></div>
+        <div class="sum-stat"><div class="sum-stat-num" id="sum-wrong" style="color:var(--red)">0</div><div class="sum-stat-lbl">Wrong</div></div>
+        <div class="sum-stat"><div class="sum-stat-num" id="sum-total">0</div><div class="sum-stat-lbl">Total</div></div>
+      </div>
+      <button class="btn btn-primary" onclick="restartTest()">🔄 Test Again</button>
+      <button class="btn btn-secondary" onclick="endTest()">← Back to Setup</button>
+    </div>
+  </div>
+
+  <!-- ══════════════ STATS ══════════════ -->
+  <div id="screen-stats" class="screen">
+    <div class="header">
+      <div class="header-logo">📊</div>
+      <div><div class="header-title">Statistics</div><div class="header-sub">Your learning progress</div></div>
+    </div>
+    <div class="card" style="text-align:center;padding:24px 16px">
+      <div class="section-label" style="padding:0;margin:0 0 14px;text-align:center">Overall Accuracy</div>
+      <div class="acc-ring" id="acc-ring">
+        <div class="acc-inner">
+          <div style="font-size:24px;font-weight:800" id="stat-acc">—</div>
+          <div style="font-size:11px;color:var(--text2)">accuracy</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card s1"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total Words</div></div>
+      <div class="stat-card s2"><div class="stat-num" id="stat-avg">—</div><div class="stat-lbl">Avg Score</div></div>
+      <div class="stat-card s3"><div class="stat-num" id="stat-sessions">0</div><div class="stat-lbl">Tests Taken</div></div>
+      <div class="stat-card s4"><div class="stat-num" id="stat-weak">0</div><div class="stat-lbl">Weak Words</div></div>
+    </div>
+    <div class="section-label">Most Missed Words</div>
+    <div class="card" id="missed-list" style="padding:16px 16px 6px">
+      <div style="color:var(--text3);font-size:13px;text-align:center;padding:8px 0">No data yet — take a test!</div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+
+  <!-- NAV — 5 tabs -->
+  <nav id="nav">
+    <div class="nav-item active" onclick="goScreen('home')"><div class="nav-icon">🏠</div><div class="nav-dot"></div><div class="nav-label">Home</div></div>
+    <div class="nav-item" onclick="goScreen('add')"><div class="nav-icon">➕</div><div class="nav-dot"></div><div class="nav-label">Add Word</div></div>
+    <div class="nav-item" onclick="goScreen('words')"><div class="nav-icon">📚</div><div class="nav-dot"></div><div class="nav-label">Words</div></div>
+    <div class="nav-item" onclick="goScreen('test')"><div class="nav-icon">🧠</div><div class="nav-dot"></div><div class="nav-label">Test</div></div>
+    <div class="nav-item" onclick="goScreen('stats')"><div class="nav-icon">📊</div><div class="nav-dot"></div><div class="nav-label">Stats</div></div>
+  </nav>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Edit Word</div>
+    <input type="hidden" id="edit-id">
+    <div class="input-group"><div class="input-label">New Kanji *</div><input id="edit-word" class="input-field" placeholder="Kanji"></div>
+    <div class="input-group"><div class="input-label">Hiragana *</div><input id="edit-meaning" class="input-field" placeholder="Hiragana"></div>
+    <div class="input-group"><div class="input-label">Pronunciation</div><input id="edit-pron" class="input-field" placeholder="Pronunciation"></div>
+    <div class="input-group"><div class="input-label">Example Sentence</div><textarea id="edit-sentence" class="input-field" rows="2" style="resize:none;line-height:1.5"></textarea></div>
+    <!-- [CHANGE 6] Topic selector in edit modal -->
+    <div class="input-group">
+      <div class="input-label">📂 Topic / Category</div>
+      <select id="edit-topic" class="input-field" onchange="handleTopicSelect('edit-topic')">
+        <!-- populated by renderTopicOptions() in openEdit() -->
+      </select>
+    </div>
+    <div class="input-group">
+      <div class="input-label">Difficulty</div>
+      <div class="diff-row" id="edit-diff-row">
+        <button class="diff-pill easy" data-diff="easy" onclick="selectEditDiff(this)">😊 Easy</button>
+        <button class="diff-pill med"  data-diff="medium" onclick="selectEditDiff(this)">🤔 Medium</button>
+        <button class="diff-pill hard" data-diff="hard" onclick="selectEditDiff(this)">🔥 Hard</button>
+      </div>
+    </div>
+    <!-- [CHANGE 1] Per-word distractors in edit modal -->
+    <div class="input-group">
+      <div class="input-label">🎭 Custom Distractors <span style="color:var(--text3);font-weight:400">(optional)</span></div>
+      <div class="distractor-wrap" onclick="document.getElementById('edit-dtag-input').focus()">
+        <div class="distractor-tags" id="edit-dtag-list"></div>
+        <input id="edit-dtag-input" class="distractor-input" placeholder="Type a confusing option, press Enter…"
+          onkeydown="handleDtagKey(event,'edit')" oninput="handleDtagInput(event,'edit')">
+      </div>
+      <div class="distractor-hint">💡 Only used as wrong answers for <em>this specific</em> question — <kbd>Enter</kbd> or <kbd>,</kbd></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveEdit()">Save Changes</button>
+    <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- [CHANGE 4] CREATE NEW TOPIC MODAL -->
+<div id="topic-modal-overlay" onclick="closeTopicModal(event)">
+  <div id="topic-modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Create New Topic</div>
+    <div class="input-group" style="margin-top:4px">
+      <div class="input-label">Topic Name *</div>
+      <input id="new-topic-input" class="input-field" placeholder="e.g. Chapter 1, Travel, Food…"
+        onkeydown="if(event.key==='Enter') saveNewTopic()">
+    </div>
+    <button class="btn btn-primary" onclick="saveNewTopic()">Create Topic</button>
+    <button class="btn btn-secondary" onclick="closeTopicModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- WORD ACTION SHEET — gear icon opens this with Edit / Delete options -->
+<div id="word-actions-overlay" onclick="closeWordActions(event)">
+  <div id="word-actions-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="wa-title">Word Options</div>
+    <div style="font-size:13px;color:var(--text2);padding:0 20px 16px;margin-top:-8px" id="wa-sub">—</div>
+
+    <!-- Edit option -->
+    <div class="wa-row" onclick="wordActionEdit()">
+      <div class="wa-icon" style="background:rgba(108,99,255,.15);color:var(--accent)">✏️</div>
+      <div>
+        <div class="wa-label">Edit Word</div>
+        <div class="wa-desc">Change word, meaning, topic, distractors</div>
+      </div>
+      <div class="wa-arrow">›</div>
+    </div>
+
+    <!-- Delete option -->
+    <div class="wa-row wa-row-danger" onclick="wordActionDelete()">
+      <div class="wa-icon" style="background:rgba(255,101,132,.15);color:var(--red)">🗑️</div>
+      <div>
+        <div class="wa-label" style="color:var(--red)">Delete Word</div>
+        <div class="wa-desc">Permanently remove from vocabulary</div>
+      </div>
+      <div class="wa-arrow" style="color:var(--red)">›</div>
+    </div>
+
+    <button class="btn btn-secondary" onclick="closeWordActions()" style="margin-top:8px">Cancel</button>
+  </div>
+</div>
+
+<!-- TOPIC SETTINGS MODAL — rename / delete a custom topic -->
+<div id="topic-settings-overlay" onclick="closeTopicSettings(event)">
+  <div id="topic-settings-modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Topic Settings</div>
+    <div class="ts-topic-label">Editing: <span id="ts-topic-display">—</span></div>
+
+    <div class="input-group">
+      <div class="input-label">Rename Topic</div>
+      <input id="ts-rename-input" class="input-field" placeholder="New topic name…"
+        onkeydown="if(event.key==='Enter') saveTopicRename()">
+    </div>
+    <button class="btn btn-primary" onclick="saveTopicRename()">✏️ Save New Name</button>
+
+    <div style="margin:4px 16px 0;border-top:1px solid var(--border);padding-top:12px">
+      <button class="btn btn-danger" onclick="confirmDeleteTopic()" style="margin:0 0 0 0;width:100%;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif">🗑️ Delete This Topic</button>
+      <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;padding:0 20px;line-height:1.5">Words in this topic will keep their data but the topic label will be removed.</div>
+    </div>
+    <button class="btn btn-secondary" onclick="closeTopicSettings()" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   PERSISTENCE LAYER
+   Writes to THREE stores simultaneously so data survives even
+   if one store is wiped by the WebView on app restart:
+     1. localStorage   — fast sync access
+     2. IndexedDB      — survives most WebView restarts
+     3. Cookies        — survives Capacitor/Flutter WebView restarts
+   On load: tries each store in order, uses first non-empty result.
+══════════════════════════════════════════════════════════════ */
+const STORAGE_KEY = 'lexitest_words';
+const SCOPE_KEY   = 'lexitest_options_scope';
+const STATS_KEY   = 'lexitest_stats';
+const TOPICS_KEY  = 'lexitest_topics';
+const ALL_KEYS    = [STORAGE_KEY, STATS_KEY, TOPICS_KEY, SCOPE_KEY];
+
+/* ── 1. localStorage ─────────────────────────────────────── */
+function lsSet(k, v) {
+  try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
+}
+function lsGet(k) {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e) { return null; }
+}
+
+/* ── 2. IndexedDB ────────────────────────────────────────── */
+let _idb = null;
+function openIDB() {
+  if (_idb) return Promise.resolve(_idb);
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('LexiTestDB', 1);
+    r.onupgradeneeded = e => e.target.result.createObjectStore('kv');
+    r.onsuccess = e => { _idb = e.target.result; res(_idb); };
+    r.onerror   = e => rej(e.target.error);
+  });
+}
+function idbSet(k, v) {
+  return openIDB().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('kv','readwrite');
+    tx.objectStore('kv').put(v, k);
+    tx.oncomplete = res; tx.onerror = e => rej(e.target.error);
+  })).catch(()=>{});
+}
+function idbGet(k) {
+  return openIDB().then(db => new Promise((res, rej) => {
+    const r = db.transaction('kv','readonly').objectStore('kv').get(k);
+    r.onsuccess = e => res(e.target.result ?? null);
+    r.onerror   = e => rej(e.target.error);
+  })).catch(()=> null);
+}
+
+/* ── 3. Cookies (survive Capacitor/Flutter WebView kills) ── */
+// Cookies are chunked because they're limited to ~4KB each.
+const COOKIE_CHUNK = 3000; // chars per chunk (safe under 4KB limit)
+function cookieSet(k, v) {
+  try {
+    const str  = JSON.stringify(v);
+    const safe = encodeURIComponent(str);
+    // Split into chunks
+    const chunks = [];
+    for (let i = 0; i < safe.length; i += COOKIE_CHUNK) {
+      chunks.push(safe.slice(i, i + COOKIE_CHUNK));
+    }
+    // Write chunk count
+    const exp = 'expires=Fri, 31 Dec 2049 23:59:59 GMT; path=/; SameSite=Lax';
+    document.cookie = `${k}__n=${chunks.length}; ${exp}`;
+    chunks.forEach((c, i) => {
+      document.cookie = `${k}__${i}=${c}; ${exp}`;
+    });
+    // Clear any stale extra chunks from a previous longer write
+    for (let i = chunks.length; i < 20; i++) {
+      const ck = cookieRead(`${k}__${i}`);
+      if (ck === null) break;
+      document.cookie = `${k}__${i}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+    }
+  } catch(e) {}
+}
+function cookieRead(name) {
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '=([^;]*)'));
+  return m ? m[1] : null;
+}
+function cookieGet(k) {
+  try {
+    const n = parseInt(cookieRead(`${k}__n`), 10);
+    if (!n || isNaN(n)) return null;
+    let str = '';
+    for (let i = 0; i < n; i++) {
+      const c = cookieRead(`${k}__${i}`);
+      if (c === null) return null;
+      str += c;
+    }
+    return JSON.parse(decodeURIComponent(str));
+  } catch(e) { return null; }
+}
+
+/* ── Write to all three stores at once ─────────────────────── */
+function persistSet(k, v) {
+  lsSet(k, v);
+  idbSet(k, v);   // async, non-blocking
+  cookieSet(k, v);
+}
+
+/* ── Read: try each store, return first hit ─────────────────── */
+async function persistGet(k) {
+  // 1. localStorage (fastest)
+  const ls = lsGet(k);
+  if (ls !== null) return ls;
+  // 2. IndexedDB
+  const idb = await idbGet(k);
+  if (idb !== null) { lsSet(k, idb); return idb; } // restore to LS
+  // 3. Cookies (last resort — survives WebView restarts)
+  const ck = cookieGet(k);
+  if (ck !== null) { lsSet(k, ck); return ck; }
+  return null;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   APP DATA WRAPPERS — same API as before, now triple-persisted
+══════════════════════════════════════════════════════════════ */
+let words    = [];
+let appStats = { sessions:0, totalQ:0, totalC:0, wrongCounts:{} };
+let topics   = [];
+let optionsScope = 'all';
+
+const LEGACY_DEFAULTS = ['Greetings','Numbers','Food & Drink','Travel','Business','Emotions','Nature','Time','Other'];
+
+function loadWords()  { return words; }
+function saveWords(w) { words = w; persistSet(STORAGE_KEY, w); }
+function loadStats()  { return appStats; }
+function saveStats(s) { appStats = s; persistSet(STATS_KEY, s); }
+function loadTopics() { return topics; }
+function saveTopics(t){ topics = t; persistSet(TOPICS_KEY, t); }
+
+/* ══════════════════════════════════════════════════════════════
+   ASYNC BOOT — loads from storage before rendering anything
+══════════════════════════════════════════════════════════════ */
+async function initApp() {
+  // Ask browser to make storage persistent (prevents eviction)
+  if (navigator.storage && navigator.storage.persist) {
+    navigator.storage.persist().catch(()=>{});
+  }
+
+  // Load all keys in parallel
+  const [storedWords, storedStats, storedTopics, storedScope] = await Promise.all(
+    ALL_KEYS.map(k => persistGet(k))
+  );
+
+  // Hydrate in-memory state
+  words = Array.isArray(storedWords) ? storedWords : [];
+
+  appStats = (storedStats && typeof storedStats === 'object')
+    ? { sessions:0, totalQ:0, totalC:0, wrongCounts:{}, ...storedStats }
+    : { sessions:0, totalQ:0, totalC:0, wrongCounts:{} };
+
+  const rawTopics = Array.isArray(storedTopics) ? storedTopics : [];
+  topics = rawTopics.filter(t => !LEGACY_DEFAULTS.includes(t));
+  if (topics.length !== rawTopics.length) persistSet(TOPICS_KEY, topics);
+
+  if (storedScope === 'all' || storedScope === 'chapter') optionsScope = storedScope;
+
+  // Remove loading overlay — app was always visible underneath
+  const loader = document.getElementById('_loading');
+  if (loader) loader.remove();
+
+  // Normal startup renders
+  renderFilterChips();
+  renderTopicOptions('in-topic','');
+  refreshHome();
+  selectScope(optionsScope);
+}
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════════ */
+let currentScreen = 'home';
+function goScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach((n,i) => n.classList.toggle('active', ['home','add','words','test','stats'][i] === id));
+  currentScreen = id;
+  if (id === 'home')  refreshHome();
+  if (id === 'words') { words = loadWords(); topics = loadTopics(); renderFilterChips(); renderWords(); }
+  if (id === 'stats') refreshStats();
+  if (id === 'test')  { endTest(); refreshTestSetup(); }
+  if (id === 'add')   renderTopicOptions('in-topic', '');  // [CHANGE 3] prime topic dropdown
+  document.getElementById('screen-' + id).scrollTop = 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════════ */
+let toastTimer;
+function showToast(msg, icon='✅') {
+  const t = document.getElementById('toast');
+  t.innerHTML = `<span>${icon}</span><span>${msg}</span>`;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   HOME
+══════════════════════════════════════════════════════════════ */
+let homeShowAll = false; // track whether "Show All" is active
+
+function toggleHomeShowAll() {
+  homeShowAll = !homeShowAll;
+  const btn = document.getElementById('home-show-all-btn');
+  if (btn) {
+    btn.textContent = homeShowAll ? 'Show Less' : 'Show All';
+    btn.classList.toggle('showing', homeShowAll);
+  }
+  refreshHome();
+}
+
+function refreshHome() {
+  const weak = Object.values(appStats.wrongCounts||{}).filter(v=>v>=2).length;
+  document.getElementById('home-total').textContent      = words.length;
+  document.getElementById('home-word-count').textContent = words.length + ' word' + (words.length!==1?'s':'');
+  document.getElementById('home-sessions').textContent   = appStats.sessions||0;
+  document.getElementById('home-weak').textContent       = weak;
+  document.getElementById('home-avg').textContent        = appStats.totalQ ? Math.round((appStats.totalC/appStats.totalQ)*100)+'%' : '—';
+
+  const recent  = document.getElementById('home-recent');
+  const sortSel = document.getElementById('home-sort');
+  const sort    = sortSel ? sortSel.value : 'newest';
+
+  // Sort a copy of the words array based on selected option
+  let sorted = [...words];
+  if (sort === 'newest') {
+    // words are stored newest-first already (unshift), so no change needed
+  } else if (sort === 'oldest') {
+    sorted.reverse();
+  } else if (sort === 'topic') {
+    sorted.sort((a, b) => {
+      const ta = (a.topic || a.category || '').toLowerCase();
+      const tb = (b.topic || b.category || '').toLowerCase();
+      if (ta < tb) return -1;
+      if (ta > tb) return  1;
+      return 0; // within same topic keep insertion order
+    });
+  }
+
+  // Show 6 by default; show everything when homeShowAll is true
+  const displayed = homeShowAll ? sorted : sorted.slice(0, 6);
+
+  // Update "Show All" button label and visibility
+  const btn = document.getElementById('home-show-all-btn');
+  if (btn) {
+    btn.style.display = words.length > 6 ? 'block' : 'none'; // hide if ≤6 words
+    btn.textContent   = homeShowAll ? 'Show Less' : 'Show All';
+    btn.classList.toggle('showing', homeShowAll);
+  }
+
+  recent.innerHTML = displayed.length
+    ? displayed.map(w => wordCardHTML(w, true)).join('')
+    : `<div class="empty"><div class="empty-icon">📝</div><div class="empty-title">No words yet</div><div class="empty-sub">Tap Add Word to start building your vocabulary!</div></div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   [CHANGE 3 & 4] TOPIC HELPERS
+══════════════════════════════════════════════════════════════ */
+let _pendingTopicSelectId = ''; // which <select> triggered the "Create New" flow
+
+/**
+ * Fill a <select> with the current topics list plus the sentinel option.
+ * currentValue pre-selects an existing topic.
+ */
+function renderTopicOptions(selectId, currentValue) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+
+  // Merge stored topics + any topic values found on words (guards against storage sync issues)
+  const topicSet = new Set(topics);
+  words.forEach(w => {
+    const t = w.topic || w.category || '';
+    if (t && !LEGACY_DEFAULTS.includes(t)) topicSet.add(t);
+  });
+  const allTopics = [...topicSet].sort();
+
+  sel.innerHTML =
+    `<option value="">— Select Topic —</option>` +
+    allTopics.map(t => `<option value="${t}"${t===currentValue?' selected':''}>${t}</option>`).join('') +
+    `<option value="__new__">➕ Create New Topic…</option>`;
+}
+
+/**
+ * [CHANGE 4] Intercept the "Create New Topic…" sentinel value.
+ * Opens the topic creation modal; resets select to blank in the meantime.
+ */
+function handleTopicSelect(selectId) {
+  const sel = document.getElementById(selectId);
+  if (sel.value === '__new__') {
+    sel.value = '';
+    _pendingTopicSelectId = selectId;
+    openTopicModal();
+  }
+}
+
+function openTopicModal() {
+  document.getElementById('new-topic-input').value = '';
+  document.getElementById('topic-modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('new-topic-input').focus(), 100);
+}
+function closeTopicModal(e) {
+  if (e && e.target !== document.getElementById('topic-modal-overlay')) return;
+  document.getElementById('topic-modal-overlay').classList.remove('open');
+}
+
+/**
+ * [CHANGE 4 & 7] Persist a new topic, update all topic-related UI, then
+ * automatically select it in whichever dropdown triggered the creation.
+ */
+function saveNewTopic() {
+  const name = document.getElementById('new-topic-input').value.trim();
+  if (!name)               { showToast('Please enter a topic name','⚠️'); return; }
+  if (topics.includes(name)){ showToast('Topic already exists','⚠️');     return; }
+
+  topics.push(name);
+  saveTopics(topics); // [CHANGE 7] persist to localStorage
+
+  document.getElementById('topic-modal-overlay').classList.remove('open');
+
+  // Set the just-created topic as the selected value in the triggering select
+  if (_pendingTopicSelectId) {
+    renderTopicOptions(_pendingTopicSelectId, name);
+    document.getElementById(_pendingTopicSelectId).value = name;
+    _pendingTopicSelectId = '';
+  }
+  // Refresh all other topic-aware UI
+  renderTopicOptions('in-topic',   document.getElementById('in-topic')?.value   || '');
+  renderTopicOptions('edit-topic', document.getElementById('edit-topic')?.value || '');
+  renderFilterChips();
+  refreshTestSetup();
+  showToast(`Topic "${name}" created!`, '📂');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ADD WORD
+══════════════════════════════════════════════════════════════ */
+let selDiff = '';
+
+// [CHANGE 1] Distractor tag state — one array per namespace (in / edit)
+const dtagState = { in:[], edit:[] };
+
+function handleDtagKey(e, ns) {
+  if (e.key==='Enter' || e.key===',') {
+    e.preventDefault();
+    addDtag(e.target.value.trim(), ns);
+    e.target.value = '';
+  } else if (e.key==='Backspace' && e.target.value==='' && dtagState[ns].length) {
+    removeDtag(dtagState[ns].length-1, ns);
+  }
+}
+function handleDtagInput(e, ns) {
+  if (e.target.value.includes(',')) {
+    e.target.value.split(',').forEach(v => { if (v.trim()) addDtag(v.trim(), ns); });
+    e.target.value = '';
+  }
+}
+function addDtag(text, ns) {
+  if (!text || dtagState[ns].includes(text)) return;
+  dtagState[ns].push(text);
+  renderDtags(ns);
+}
+function removeDtag(idx, ns) {
+  dtagState[ns].splice(idx, 1);
+  renderDtags(ns);
+}
+function renderDtags(ns) {
+  const list = document.getElementById(`${ns}-dtag-list`);
+  if (!list) return;
+  list.innerHTML = dtagState[ns].map((t,i) =>
+    `<div class="dtag"><span>${t}</span><button class="dtag-x" onclick="removeDtag(${i},'${ns}')">✕</button></div>`
+  ).join('');
+}
+function clearDtags(ns) { dtagState[ns]=[]; renderDtags(ns); }
+
+function selectDiff(el) {
+  document.querySelectorAll('#screen-add .diff-pill').forEach(p => p.classList.remove('sel'));
+  el.classList.add('sel');
+  selDiff = el.dataset.diff;
+}
+
+function saveWord() {
+  const word    = document.getElementById('in-word').value.trim();
+  const meaning = document.getElementById('in-meaning').value.trim();
+  if (!word || !meaning) { showToast('Please fill in the required fields','⚠️'); return; }
+  const w = {
+    id:          Date.now(),
+    word, meaning,
+    pron:        document.getElementById('in-pron').value.trim(),
+    sentence:    document.getElementById('in-sentence').value.trim(),
+    topic:       document.getElementById('in-topic').value,        // [CHANGE 3 & 7]
+    difficulty:  selDiff || 'easy',
+    distractors: [...dtagState['in']],                             // [CHANGE 1 & 7]
+    added:       new Date().toISOString()
+  };
+  words.unshift(w);
+  saveWords(words);
+  showToast(`"${word}" saved!`);
+  clearForm();
+  refreshHome();
+  renderFilterChips(); // keep Words screen filter chips in sync
+  refreshTestSetup();  // keep Test screen topic cards in sync
+}
+
+function clearForm() {
+  ['in-word','in-meaning','in-pron','in-sentence'].forEach(id => document.getElementById(id).value='');
+  renderTopicOptions('in-topic','');  // [CHANGE 3] reset topic dropdown
+  document.querySelectorAll('#screen-add .diff-pill').forEach(p => p.classList.remove('sel'));
+  selDiff='';
+  clearDtags('in');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   [CHANGE 3] WORD LIST — filter chips include custom topics
+══════════════════════════════════════════════════════════════ */
+let currentFilter = 'All';
+
+/** Rebuild filter chips: All + difficulty levels + every topic */
+function renderFilterChips() {
+  const row = document.getElementById('filter-row');
+  if (!row) return;
+
+  // Always re-read from storage to avoid stale in-memory state
+  const freshWords = loadWords();
+
+  // Collect topics from stored list + any topic values on words
+  const topicSet = new Set(loadTopics());
+  freshWords.forEach(w => {
+    const t = (w.topic || w.category || '').trim();
+    if (t && !LEGACY_DEFAULTS.includes(t)) topicSet.add(t);
+  });
+  const allTopics = [...topicSet].sort();
+
+  const chips = [
+    {label:'All',       val:'All'},
+    {label:'😊 Easy',   val:'easy'},
+    {label:'🤔 Medium', val:'medium'},
+    {label:'🔥 Hard',   val:'hard'},
+    ...allTopics.map(t => ({label:`📂 ${t}`, val:t}))
+  ];
+  row.innerHTML = chips.map(c =>
+    `<button class="filter-chip${c.val===currentFilter?' active':''}" data-cat="${c.val}" onclick="setFilter(this)">${c.label}</button>`
+  ).join('');
+}
+
+function setFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = el.dataset.cat;
+  renderWords();
+}
+
+function renderWords() {
+  const q = (document.getElementById('search-input')?.value||'').toLowerCase();
+  const filtered = words.filter(w => {
+    const matchSearch = !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q);
+    // [CHANGE 3] match against topic (also fall back to legacy w.category field)
+    const topicVal = w.topic || w.category || '';
+    const matchCat = currentFilter==='All' || w.difficulty===currentFilter || topicVal===currentFilter;
+    return matchSearch && matchCat;
+  });
+  document.getElementById('word-counter').textContent = filtered.length + ' word' + (filtered.length!==1?'s':'');
+  const list = document.getElementById('word-list');
+  list.innerHTML = filtered.length
+    ? filtered.map(w => wordCardHTML(w, true)).join('')
+    : `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">No words found</div><div class="empty-sub">Try a different search or filter.</div></div>`;
+}
+
+/**
+ * Build HTML for a single word card.
+ * [CHANGE 1] Shows "🎭 N traps" badge — makes clear distractors are per-word scoped.
+ * [CHANGE 2] Delete button (🗑️) shown whenever showActions=true (word list).
+ * [CHANGE 3] Displays topic tag (w.topic); falls back to w.category for old data.
+ */
+function wordCardHTML(w, showActions=false) {
+  const diffTag  = w.difficulty ? `<span class="word-tag tag-${w.difficulty}">${{easy:'😊 Easy',medium:'🤔 Med',hard:'🔥 Hard'}[w.difficulty]||''}</span>` : '';
+  const topicVal = w.topic || w.category || '';
+  const topicTag = topicVal ? `<span class="word-tag tag-cat">📂 ${topicVal}</span>` : '';
+  const missCount= appStats.wrongCounts[w.id]||0;
+  const weakTag  = missCount>=2 ? `<span class="word-tag tag-weak">⚠️ Weak</span>` : '';
+  // [CHANGE 1] distractor count — badge label clarifies scope
+  const dCount   = (w.distractors||[]).length;
+  const dTag     = dCount>0 ? `<span class="word-tag tag-trap">🎭 ${dCount} trap${dCount>1?'s':''}</span>` : '';
+  const badge    = getBadge(w.word);
+  // Single ⚙️ gear that opens the word action sheet (edit + delete)
+  const actions  = showActions ? `<div class="word-actions">
+    <button class="icon-btn" onclick="openWordActions(${w.id})" title="Options">⚙️</button>
+  </div>` : '';
+  return `<div class="word-card">
+    <div class="word-badge">${badge}</div>
+    <div class="word-main">
+      <div class="word-foreign">${w.word}</div>
+      <div class="word-english">${w.meaning}</div>
+      ${(diffTag||topicTag||weakTag||dTag)?`<div class="word-meta">${diffTag}${topicTag}${weakTag}${dTag}</div>`:''}
+    </div>
+    ${actions}
+  </div>`;
+}
+
+function getBadge(word) {
+  return ['🌸','🌊','⭐','🦋','🌙','🔥','💎','🌈','🎵','🌺','🦊','🐉'][word.charCodeAt(0)%12];
+}
+
+/* ── Word Action Sheet (gear icon) ── */
+let _actionWordId = null; // id of the word whose gear was tapped
+
+function openWordActions(id) {
+  _actionWordId = parseInt(id, 10);
+  const w = words.find(x => x.id === _actionWordId);
+  if (!w) return;
+  document.getElementById('wa-title').textContent = w.word;
+  document.getElementById('wa-sub').textContent   = w.meaning;
+  document.getElementById('word-actions-overlay').classList.add('open');
+}
+
+function closeWordActions(e) {
+  if (e && e.target !== document.getElementById('word-actions-overlay')) return;
+  document.getElementById('word-actions-overlay').classList.remove('open');
+}
+
+function wordActionEdit() {
+  document.getElementById('word-actions-overlay').classList.remove('open');
+  // Small delay so the sheet closes before the edit modal animates in
+  setTimeout(() => openEdit(_actionWordId), 120);
+}
+
+function wordActionDelete() {
+  document.getElementById('word-actions-overlay').classList.remove('open');
+  setTimeout(() => deleteWord(_actionWordId), 80);
+}
+
+/**
+ * [CHANGE 2] Delete a word permanently.
+ * Also clears it from wrongCounts so it won't ghost in stats.
+ */
+function deleteWord(id) {
+  // FIX: parse to integer — id arrives as a string from the HTML onclick attribute,
+  // but w.id is stored as a number (Date.now()), so strict !== would always be false.
+  const numId = parseInt(id, 10);
+  words = words.filter(w => w.id !== numId);
+  delete appStats.wrongCounts[numId];
+  saveWords(words);
+  saveStats(appStats);
+  renderWords();
+  refreshHome();
+  showToast('Word deleted', '🗑️');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   EDIT MODAL
+══════════════════════════════════════════════════════════════ */
+let editDiff = '';
+
+function openEdit(id) {
+  const w = words.find(x => x.id===id);
+  if (!w) return;
+  document.getElementById('edit-id').value       = id;
+  document.getElementById('edit-word').value     = w.word;
+  document.getElementById('edit-meaning').value  = w.meaning;
+  document.getElementById('edit-pron').value     = w.pron||'';
+  document.getElementById('edit-sentence').value = w.sentence||'';
+  // [CHANGE 6] populate topic select; fall back to w.category for old words
+  renderTopicOptions('edit-topic', w.topic || w.category || '');
+  editDiff = w.difficulty||'';
+  document.querySelectorAll('#edit-diff-row .diff-pill').forEach(p => p.classList.toggle('sel', p.dataset.diff===editDiff));
+  // [CHANGE 1] load this word's own distractors into tag state
+  dtagState['edit'] = [...(w.distractors||[])];
+  renderDtags('edit');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function selectEditDiff(el) {
+  document.querySelectorAll('#edit-diff-row .diff-pill').forEach(p => p.classList.remove('sel'));
+  el.classList.add('sel');
+  editDiff = el.dataset.diff;
+}
+
+function saveEdit() {
+  const id      = parseInt(document.getElementById('edit-id').value);
+  const word    = document.getElementById('edit-word').value.trim();
+  const meaning = document.getElementById('edit-meaning').value.trim();
+  if (!word||!meaning) { showToast('Required fields missing','⚠️'); return; }
+  const idx = words.findIndex(w => w.id===id);
+  if (idx===-1) return;
+  words[idx] = {
+    ...words[idx], word, meaning,
+    pron:        document.getElementById('edit-pron').value.trim(),
+    sentence:    document.getElementById('edit-sentence').value.trim(),
+    topic:       document.getElementById('edit-topic').value,      // [CHANGE 6 & 7]
+    difficulty:  editDiff||words[idx].difficulty,
+    distractors: [...dtagState['edit']]                            // [CHANGE 1 & 7]
+  };
+  saveWords(words);
+  closeModal();
+  renderWords();
+  refreshHome();
+  showToast('Word updated!');
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   [CHANGE 5] TEST ENGINE
+   testMode values:
+     'all'        → all words
+     'weak'       → words missed 2+ times
+     'shuffle'    → shuffled all words
+     'topic:NAME' → only words with topic === NAME
+══════════════════════════════════════════════════════════════ */
+let testWords=[], qIndex=0, score=0, correct=0, wrong=0;
+let timerInterval, timeLeft=15, timerEnabled=false;
+let testMode = 'all';
+// optionsScope already declared in data layer above — don't re-declare
+let activeTestTopic = '';   // set in startTest(), used in getWrongOptions()
+
+/** Toggle wrong-options scope — persisted across sessions */
+function selectScope(s) {
+  optionsScope = s;
+  persistSet(SCOPE_KEY, s);
+  document.getElementById('scope-all').classList.toggle('active', s === 'all');
+  document.getElementById('scope-chapter').classList.toggle('active', s === 'chapter');
+  document.getElementById('scope-desc').textContent = s === 'chapter'
+    ? 'Wrong choices drawn from the selected topic only'
+    : 'Wrong choices drawn from all your words';
+}
+
+/** Select a test mode — highlights the right card (mode-card or topic-mode-card) */
+function selectMode(m) {
+  testMode = m;
+  ['all','weak','shuffle'].forEach(id => {
+    document.getElementById('mode-'+id).classList.toggle('selected', id===m);
+  });
+  document.querySelectorAll('.topic-mode-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.mode===m);
+  });
+}
+
+/** Refresh the whole test setup panel — called on navigation and after topic creation */
+function refreshTestSetup() {
+  document.getElementById('weak-sub').textContent = getWeakWords().length + ' words need attention';
+  renderTopicTestCards(); // [CHANGE 5]
+}
+
+/**
+ * Render one clickable card per topic that contains ≥1 word.
+ * Each card has a ⚙️ gear button that opens the topic settings modal.
+ */
+function renderTopicTestCards() {
+  const label = document.getElementById('topic-test-label');
+  const list  = document.getElementById('topic-test-list');
+
+  // Discover all unique topics from words directly (guards against storage sync loss)
+  const topicSet = new Set(topics);
+  words.forEach(w => {
+    const t = w.topic || w.category || '';
+    if (t && !LEGACY_DEFAULTS.includes(t)) topicSet.add(t);
+  });
+  const usedTopics = [...topicSet].filter(t => words.some(w => (w.topic||w.category)===t));
+
+  if (!usedTopics.length) { label.style.display='none'; list.innerHTML=''; return; }
+  label.style.display = 'block';
+  const emojis = ['📖','✈️','🍕','💼','😊','🌿','⏰','🔢','📚','🎓','🏠','🌍'];
+  list.innerHTML = usedTopics.map((t,i) => {
+    const count = words.filter(w => (w.topic||w.category)===t).length;
+    const mode  = `topic:${t}`;
+    const esc   = (`topic:${t}`).replace(/'/g,"\\'");
+    return `<div style="display:flex;align-items:center;margin:0 16px 8px;gap:0">
+      <div class="topic-mode-card${testMode===mode?' selected':''}" data-mode="${mode}"
+        onclick="selectMode('${esc}')"
+        style="flex:1;margin:0;border-radius:14px 0 0 14px;border-right:none">
+        <div class="topic-mode-icon">${emojis[i%emojis.length]}</div>
+        <div>
+          <div class="topic-mode-name">${t}</div>
+          <div class="topic-mode-count">${count} word${count!==1?'s':''}</div>
+        </div>
+        <div class="topic-mode-check">✓</div>
+      </div>
+      <button class="topic-gear"
+        onclick="openTopicSettings('${t.replace(/'/g,"\\'")}')"
+        title="Rename or delete topic"
+        style="height:100%;min-height:62px;border-radius:0 14px 14px 0;width:40px;background:var(--surface2);border:1px solid var(--border);border-left:1px solid var(--border)">⚙️</button>
+    </div>`;
+  }).join('');
+}
+
+/* ── Topic Settings modal (rename / delete) ── */
+let _editingTopic = ''; // the topic currently being edited in the settings modal
+
+function openTopicSettings(topicName) {
+  _editingTopic = topicName;
+  document.getElementById('ts-topic-display').textContent = topicName;
+  document.getElementById('ts-rename-input').value = topicName;
+  document.getElementById('topic-settings-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('ts-rename-input').focus(), 120);
+}
+
+function closeTopicSettings(e) {
+  if (e && e.target !== document.getElementById('topic-settings-overlay')) return;
+  document.getElementById('topic-settings-overlay').classList.remove('open');
+}
+
+/** Rename the topic in topics[], in all words[], in all dropdowns, and re-render */
+function saveTopicRename() {
+  const newName = document.getElementById('ts-rename-input').value.trim();
+  if (!newName) { showToast('Please enter a name', '⚠️'); return; }
+  if (newName === _editingTopic) { closeTopicSettings(); return; }
+  if (topics.includes(newName))  { showToast('That topic name already exists', '⚠️'); return; }
+
+  // Update topics array
+  const idx = topics.indexOf(_editingTopic);
+  if (idx !== -1) topics[idx] = newName;
+  saveTopics(topics);
+
+  // Update every word that had the old topic name
+  words.forEach(w => {
+    if (w.topic === _editingTopic)    w.topic    = newName;
+    if (w.category === _editingTopic) w.category = newName;
+  });
+  saveWords(words);
+
+  // If this topic was the active test mode, update testMode string
+  if (testMode === `topic:${_editingTopic}`) testMode = `topic:${newName}`;
+
+  document.getElementById('topic-settings-overlay').classList.remove('open');
+  refreshTopicUI();
+  showToast(`Renamed to "${newName}"`, '✏️');
+}
+
+/** Delete the topic from the topics list. Words keep their data but topic field is cleared. */
+function confirmDeleteTopic() {
+  const t = _editingTopic;
+
+  // Remove from topics array
+  topics = topics.filter(x => x !== t);
+  saveTopics(topics);
+
+  // Clear the topic field on any words that had it
+  words.forEach(w => {
+    if (w.topic === t)    w.topic    = '';
+    if (w.category === t) w.category = '';
+  });
+  saveWords(words);
+
+  // If this topic was selected as test mode, fall back to 'all'
+  if (testMode === `topic:${t}`) { testMode = 'all'; }
+
+  document.getElementById('topic-settings-overlay').classList.remove('open');
+  refreshTopicUI();
+  showToast(`Topic "${t}" deleted`, '🗑️');
+}
+
+/** Refresh every piece of UI that depends on the topics list */
+function refreshTopicUI() {
+  renderFilterChips();
+  renderTopicOptions('in-topic',   document.getElementById('in-topic')?.value   || '');
+  renderTopicOptions('edit-topic', document.getElementById('edit-topic')?.value || '');
+  refreshTestSetup();
+  if (currentScreen === 'words') renderWords();
+}
+
+function getWeakWords() {
+  return words.filter(w => (appStats.wrongCounts[w.id]||0)>=2);
+}
+
+function startTest() {
+  let pool = [];
+  // Capture the active topic for use in getWrongOptions scope filtering
+  activeTestTopic = testMode.startsWith('topic:') ? testMode.slice(6) : '';
+
+  if (testMode==='weak') {
+    pool = getWeakWords();
+    if (pool.length<2) { showToast('Need at least 2 weak words (missed 2+ times)','⚠️'); return; }
+  } else if (testMode==='shuffle') {
+    pool = shuffle([...words]);
+  } else if (testMode.startsWith('topic:')) {
+    // [CHANGE 5] filter by topic name (strip 'topic:' prefix)
+    const topicName = testMode.slice(6);
+    pool = words.filter(w => (w.topic||w.category)===topicName);
+    if (pool.length<2) { showToast(`"${topicName}" needs at least 2 words to test`,'⚠️'); return; }
+    pool = shuffle(pool);
+  } else {
+    pool = [...words];
+  }
+  if (pool.length<2) { showToast('Add at least 2 words to start testing!','⚠️'); return; }
+
+  testWords=shuffle(pool); qIndex=0; score=0; correct=0; wrong=0;
+  timerEnabled = document.getElementById('timer-toggle').classList.contains('on');
+
+  document.getElementById('test-setup').style.display   = 'none';
+  document.getElementById('test-quiz').style.display    = 'block';
+  document.getElementById('test-summary').style.display = 'none';
+  document.getElementById('timer-wrap-el').style.display = timerEnabled?'flex':'none';
+  showQuestion();
+}
+
+function showQuestion() {
+  const w = testWords[qIndex];
+  document.getElementById('q-word').textContent     = w.word;
+  // Hide pronunciation until the user answers — revealed in selectAnswer()
+  const pronEl      = document.getElementById('q-pron');
+  const pronLabelEl = document.getElementById('q-pron-label');
+  pronEl.textContent      = w.pron ? `[ ${w.pron} ]` : '';
+  pronEl.style.display    = 'none';
+  pronLabelEl.style.display = 'none';
+  document.getElementById('q-sentence').textContent = w.sentence||'';
+  document.getElementById('q-counter').textContent  = `Question ${qIndex+1}`;
+  document.getElementById('q-total').textContent    = `of ${testWords.length}`;
+  document.getElementById('progress-fill').style.width = ((qIndex/testWords.length)*100)+'%';
+  document.getElementById('score-display').textContent = `Score: ${score}`;
+  document.getElementById('next-btn').style.display = 'none';
+
+  // [CHANGE 9] Always 4 options: 1 correct + 3 from getWrongOptions()
+  const wrong3  = getWrongOptions(w, 3);
+  const options = shuffle([{text:w.meaning,correct:true}, ...wrong3.map(t=>({text:t,correct:false}))]);
+  const letters = ['A','B','C','D'];
+  document.getElementById('options-grid').innerHTML = options.map((o,i) => `
+    <button class="option-btn" onclick="selectAnswer(this,${o.correct})">
+      <div class="option-letter">${letters[i]}</div>
+      <span>${o.text}</span>
+    </button>`).join('');
+
+  if (timerEnabled) startTimer();
+}
+
+/**
+ * [CHANGE 1] Question-specific distractors.
+ *
+ * Rule: a word's custom distractors are ONLY used when THAT WORD is the question.
+ * They are NEVER injected into other words' option pools.
+ *
+ * Priority:
+ *   1. This word's own w.distractors (scoped exclusively to this question)
+ *   2. Other words' meanings as fallback (generic pool, same as before)
+ *
+ * Example — Hola → Hello, distractors = ["Goodbye","Thanks","Sorry"]
+ *   - When Hola is asked: options = Hello, Goodbye, Thanks, Sorry (shuffled)
+ *   - When Gracias is asked: options = Thank you + 3 other words' meanings
+ *     (Goodbye/Thanks/Sorry do NOT appear because they belong to Hola)
+ */
+function getWrongOptions(current, count) {
+  const seen   = new Set([current.meaning]);
+  const result = [];
+
+  // Step 1 — this word's own distractors only (always scoped to this word)
+  const own = (current.distractors||[]).filter(d => d && d!==current.meaning);
+  for (const d of shuffle([...own])) {
+    if (!seen.has(d) && result.length<count) { seen.add(d); result.push(d); }
+  }
+
+  // Step 2 — fallback pool:
+  //   'chapter' + active topic → prefer words from that same topic only
+  //   'all'  (or no topic set) → all other words (original behaviour)
+  const otherWords = words.filter(w => w.id !== current.id);
+
+  if (optionsScope === 'chapter' && activeTestTopic) {
+    // Same-chapter pool first
+    const sameChapter = shuffle(
+      otherWords.filter(w => (w.topic||w.category) === activeTestTopic).map(w => w.meaning)
+    );
+    for (const m of sameChapter) {
+      if (result.length >= count) break;
+      if (!seen.has(m)) { seen.add(m); result.push(m); }
+    }
+    // Top-up from all words if the chapter didn't have enough
+    if (result.length < count) {
+      const topUp = shuffle(otherWords.map(w => w.meaning));
+      for (const m of topUp) {
+        if (result.length >= count) break;
+        if (!seen.has(m)) { seen.add(m); result.push(m); }
+      }
+    }
+  } else {
+    // All chapters — original behaviour
+    const otherMeanings = shuffle(otherWords.map(w => w.meaning));
+    for (const m of otherMeanings) {
+      if (result.length >= count) break;
+      if (!seen.has(m)) { seen.add(m); result.push(m); }
+    }
+  }
+
+  return result.slice(0, count);
+}
+
+function selectAnswer(btn, isCorrect) {
+  clearInterval(timerInterval);
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled=true);
+  const w = testWords[qIndex];
+
+  // Reveal pronunciation (labelled "English Word") now that the answer is in
+  const pronEl      = document.getElementById('q-pron');
+  const pronLabelEl = document.getElementById('q-pron-label');
+  if (w.pron) {
+    pronLabelEl.style.display = 'block';
+    pronEl.style.display      = 'block';
+  }
+  if (isCorrect) {
+    btn.classList.add('correct','pop');
+    score++; correct++;
+  } else {
+    btn.classList.add('wrong','shake');
+    wrong++;
+    appStats.wrongCounts[w.id] = (appStats.wrongCounts[w.id]||0)+1;
+    document.querySelectorAll('.option-btn').forEach(b => {
+      if (b.querySelector('span')?.textContent.trim()===w.meaning) b.classList.add('correct');
+    });
+  }
+  appStats.totalQ++; if (isCorrect) appStats.totalC++;
+  saveStats(appStats);
+  document.getElementById('score-display').textContent = `Score: ${score}`;
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex>=testWords.length) { showSummary(); return; }
+  showQuestion();
+}
+
+function startTimer() {
+  timeLeft=15; updateTimerUI();
+  timerInterval = setInterval(() => {
+    timeLeft--; updateTimerUI();
+    if (timeLeft<=0) {
+      clearInterval(timerInterval);
+      wrong++;
+      const w=testWords[qIndex];
+      appStats.wrongCounts[w.id]=(appStats.wrongCounts[w.id]||0)+1;
+      appStats.totalQ++; saveStats(appStats);
+      document.querySelectorAll('.option-btn').forEach(b => {
+        b.disabled=true;
+        if (b.querySelector('span')?.textContent.trim()===w.meaning) b.classList.add('correct');
+      });
+      // Also reveal pronunciation on timeout
+      if (w.pron) {
+        document.getElementById('q-pron-label').style.display = 'block';
+        document.getElementById('q-pron').style.display       = 'block';
+      }
+      document.getElementById('next-btn').style.display='block';
+      showToast("Time's up!",'⏰');
+    }
+  },1000);
+}
+
+function updateTimerUI() {
+  const pct=(timeLeft/15)*100;
+  document.getElementById('timer-num').textContent=timeLeft;
+  document.getElementById('timer-fill').style.width=pct+'%';
+  document.getElementById('timer-fill').style.background=timeLeft>8?'var(--accent4)':timeLeft>4?'#ff9900':'var(--red)';
+}
+
+function showSummary() {
+  clearInterval(timerInterval);
+  const pct=testWords.length?Math.round((correct/testWords.length)*100):0;
+  const titles=['Keep Going! 💪','Nice Try! 🎯','Good Job! 👍','Great Work! ⭐','Excellent! 🏆'];
+  document.getElementById('sum-pct').textContent   = pct+'%';
+  document.getElementById('sum-ring').style.setProperty('--pct', pct+'%');
+  document.getElementById('sum-title').textContent = titles[Math.min(4,Math.floor(pct/20))];
+  document.getElementById('sum-sub').textContent   = `${correct} correct out of ${testWords.length}`;
+  document.getElementById('sum-correct').textContent=correct;
+  document.getElementById('sum-wrong').textContent  =wrong;
+  document.getElementById('sum-total').textContent  =testWords.length;
+  appStats.sessions++; saveStats(appStats);
+  document.getElementById('test-quiz').style.display    ='none';
+  document.getElementById('test-summary').style.display ='block';
+}
+
+function endTest() {
+  clearInterval(timerInterval);
+  document.getElementById('test-setup').style.display   ='block';
+  document.getElementById('test-quiz').style.display    ='none';
+  document.getElementById('test-summary').style.display ='none';
+  refreshTestSetup();
+}
+
+function restartTest() { startTest(); }
+function startWeakTest() { goScreen('test'); selectMode('weak'); setTimeout(startTest,100); }
+
+/* ══════════════════════════════════════════════════════════════
+   STATS
+══════════════════════════════════════════════════════════════ */
+function refreshStats() {
+  const acc=appStats.totalQ?Math.round((appStats.totalC/appStats.totalQ)*100):null;
+  document.getElementById('stat-acc').textContent   = acc!==null?acc+'%':'—';
+  document.getElementById('acc-ring').style.setProperty('--pct',(acc||0)+'%');
+  document.getElementById('stat-total').textContent    = words.length;
+  document.getElementById('stat-avg').textContent      = appStats.totalQ?Math.round((appStats.totalC/appStats.totalQ)*100)+'%':'—';
+  document.getElementById('stat-sessions').textContent = appStats.sessions;
+  document.getElementById('stat-weak').textContent     = getWeakWords().length;
+  const missedEl=document.getElementById('missed-list');
+  const entries=Object.entries(appStats.wrongCounts||{}).filter(([,v])=>v>0).sort(([,a],[,b])=>b-a).slice(0,8);
+  if (!entries.length) { missedEl.innerHTML=`<div style="color:var(--text3);font-size:13px;text-align:center;padding:8px 0">No data yet — take a test!</div>`; return; }
+  const maxMiss=entries[0][1];
+  missedEl.innerHTML=entries.map(([id,count])=>{
+    const w=words.find(x=>x.id==id); if (!w) return '';
+    return `<div class="missed-row">
+      <div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.word}</div><div style="font-size:11px;color:var(--text2)">${w.meaning}</div></div>
+      <div style="flex:1.2;margin:0 10px"><div class="missed-bar-wrap"><div class="missed-bar" style="width:${(count/maxMiss)*100}%"></div></div></div>
+      <div class="missed-count">${count}✗</div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════════════════ */
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   INIT — async via triple-persistence boot
+══════════════════════════════════════════════════════════════ */
+initApp();
+</script>
+</body>
+</html>
